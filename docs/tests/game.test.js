@@ -90,6 +90,39 @@ test('난이도는 스테이지마다 단조롭게 어려워지고 한계에서 
   assert.ok(G.difficulty(2).swaySpeed > G.difficulty(1).swaySpeed, '2스테이지는 1보다 어려움');
 });
 
+test('난이도 모드: 보통은 기본값과 같고 쉬움 < 보통 < 어려움 순으로 어려워진다', () => {
+  assert.deepStrictEqual({ ...G.difficulty(1, 'normal') }, { ...G.difficulty(1) });
+  for (let stage = 1; stage <= 12; stage++) {
+    const e = G.difficulty(stage, 'easy'), n = G.difficulty(stage, 'normal'), h = G.difficulty(stage, 'hard');
+    assert.ok(e.swaySpeed < n.swaySpeed && n.swaySpeed < h.swaySpeed, `stage ${stage} sway`);
+    assert.ok(e.diveSpeed < n.diveSpeed && n.diveSpeed < h.diveSpeed, `stage ${stage} diveSpeed`);
+    assert.ok(e.fireChance < n.fireChance && n.fireChance < h.fireChance, `stage ${stage} fireChance`);
+    assert.ok(e.enemyBulletSpeed < n.enemyBulletSpeed && n.enemyBulletSpeed < h.enemyBulletSpeed, `stage ${stage} bullet`);
+    assert.ok(e.diveInterval > n.diveInterval && n.diveInterval > h.diveInterval, `stage ${stage} interval`);
+    assert.ok(e.maxDivers <= n.maxDivers && n.maxDivers <= h.maxDivers, `stage ${stage} maxDivers`);
+  }
+  for (const mode of ['easy', 'normal', 'hard']) {
+    assert.ok(G.MODES[mode] && G.MODES[mode].label, `mode ${mode}`);
+  }
+  assert.strictEqual(G.difficulty(1, 'bogus').swaySpeed, G.difficulty(1).swaySpeed, '알 수 없는 모드는 보통처럼 동작');
+});
+
+test('모드는 상태에 저장되고 편대 속도에 반영된다 (모르는 값은 보통)', () => {
+  assert.strictEqual(G.createGame({}).mode, 'normal');
+  assert.strictEqual(G.createGame({ mode: 'bogus' }).mode, 'normal');
+  const easy = G.startGame(G.createGame({ seed: 1, mode: 'easy' }));
+  const hard = G.startGame(G.createGame({ seed: 1, mode: 'hard' }));
+  assert.strictEqual(easy.mode, 'easy');
+  assert.strictEqual(hard.mode, 'hard');
+  run(easy, 0.5); run(hard, 0.5);
+  assert.ok(Math.abs(easy.formation.offsetX) < Math.abs(hard.formation.offsetX), '쉬움 편대가 더 느리다');
+  const s = calm(playing());
+  s.mode = 'easy';
+  const e = G.launchDive(s);
+  assert.strictEqual(e.state, 'diving');
+  assert.strictEqual(G.createGame({ seed: 1, mode: 'easy' }).enemies.length, 0);
+});
+
 /* ---------- 진행 상태 ---------- */
 test('createGame은 title 상태이고 step을 호출해도 변하지 않는다', () => {
   const s = G.createGame({ seed: 3 });
