@@ -707,9 +707,34 @@ ul.rules li{margin:6px 0}
       .map(x => x.e);
   }
 
+  function nonnegativeInt(value) {
+    if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
+    const n = Number(value);
+    return Number.isSafeInteger(n) && n >= 0 ? n : null;
+  }
+
+  // 가져오기는 유효한 기록만 병합하며, 진행 중 게임의 내보낸 최고점도 복원한다.
+  function mergeScores(board, hiScore, data, now = new Date()) {
+    const wrapped = data && typeof data === 'object' && Array.isArray(data.board);
+    const list = Array.isArray(data) ? data : wrapped ? data.board : [];
+    let merged = board.slice(), added = 0;
+    for (const raw of list.slice(0, 100)) {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
+      const score = nonnegativeInt(raw.score);
+      if (score === null) continue;
+      const stage = Math.max(1, nonnegativeInt(raw.stage) ?? 1);
+      const mode = MODE_KEYS.includes(raw.mode) ? raw.mode : 'normal';
+      const at = typeof raw.at === 'string' || typeof raw.at === 'number' ? new Date(raw.at) : now;
+      merged = recordScore(merged, { score, stage, mode, at: Number.isNaN(at.getTime()) ? now : at });
+      added++;
+    }
+    const importedHigh = wrapped ? nonnegativeInt(data.hiScore) ?? 0 : 0;
+    return { board: merged, hiScore: Math.max(hiScore, importedHigh, ...merged.map(r => r.score), 0), added };
+  }
+
   root.GameLogic = {
     CONFIG, MODES, difficulty, rectOf, intersects, createFormation,
-    createGame, startGame, step, scoreFor, launchDive, recordScore
+    createGame, startGame, step, scoreFor, launchDive, recordScore, mergeScores
   };
 })(this);
 </script>
@@ -1128,7 +1153,7 @@ function renderBoard() {
   const rows = board.map((r, i) => ({ ...r, rank: i + 1 })).filter(r => boardFilter === 'all' || (r.mode || 'normal') === boardFilter);
   $('s-body').innerHTML = rows.length
     ? rows.map(r => {
-        const mode = G.MODES[r.mode] ? r.mode : 'normal';
+        const mode = Object.hasOwn(G.MODES, r.mode) ? r.mode : 'normal';
         const m = G.MODES[mode];
         return `<tr class="${r.rank === 1 && boardFilter === 'all' ? 'top1' : ''}"><td class="r">${r.rank === 1 ? '🏆 ' : ''}${r.rank}</td><td class="r">${esc(r.score.toLocaleString())}</td><td class="r">🚀 ${esc(r.stage)}</td><td><span class="badge ${mode}">${esc(m.icon)} ${esc(m.label)}</span></td><td>${esc(fmtDate(r.at))}</td></tr>`;
       }).join('')
@@ -1167,21 +1192,13 @@ async function importScores(file) {
   if (!file) return;
   try {
     const data = JSON.parse(await file.text());
-    const list = Array.isArray(data) ? data : Array.isArray(data.board) ? data.board : [];
-    let added = 0;
-    for (const raw of list.slice(0, 100)) {
-      if (!raw || typeof raw !== 'object') continue;
-      const score = Number(raw.score);
-      if (!Number.isFinite(score) || score < 0) continue;
-      const stage = Math.max(1, Math.floor(Number(raw.stage) || 1));
-      const mode = G.MODES[raw.mode] ? raw.mode : 'normal';
-      const at = new Date(raw.at);
-      board = G.recordScore(board, { score, stage, mode, at: Number.isNaN(at.getTime()) ? new Date() : at });
-      added++;
-    }
-    state.hiScore = Math.max(state.hiScore, ...board.map(r => r.score), 0);
+    const merged = G.mergeScores(board, state.hiScore, data);
+    board = merged.board;
+    const added = merged.added;
+    const highRestored = merged.hiScore > state.hiScore;
+    state.hiScore = merged.hiScore;
     renderBoard(); updateHud();
-    toast(added ? `기록 ${added}건을 가져왔습니다.` : '가져올 기록이 없습니다.');
+    toast(added ? `기록 ${added}건을 가져왔습니다.` : highRestored ? '하이스코어를 복원했습니다.' : '가져올 기록이 없습니다.');
   } catch (err) {
     toast('JSON 파일을 읽을 수 없습니다.');
   }
@@ -1228,7 +1245,8 @@ function drawFoes() {
 /* ---------- 라우팅 (Rail) ---------- */
 const VIEWS = { game: '게임', scores: '점수판', help: '도움말', settings: '설정' };
 function route() {
-  const name = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'game';
+  const hash = location.hash.slice(1);
+  const name = Object.hasOwn(VIEWS, hash) ? hash : 'game';
   if (currentView === 'game' && name !== 'game') pause();
   currentView = name;
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));

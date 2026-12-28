@@ -435,6 +435,42 @@ test('recordScore: 점수 내림차순, 동점은 먼저 기록 우선, 상위 1
   assert.deepStrictEqual(b, original, '원본 불변');
 });
 
+test('mergeScores: 내보낸 하이스코어와 상위 10개 기록을 병합한다', () => {
+  const current = G.recordScore([], { score: 20, stage: 1, mode: 'easy', at: new Date(0) });
+  const entries = Array.from({ length: 12 }, (_, i) => ({ score: i * 10 + 10, stage: 2, mode: 'hard', at: '2026-01-01' }));
+  const merged = G.mergeScores(current, 20, { hiScore: 999, board: entries });
+  assert.strictEqual(merged.hiScore, 999);
+  assert.strictEqual(merged.added, 12);
+  assert.strictEqual(merged.board.length, 10);
+  assert.strictEqual(merged.board[0].score, 120);
+  assert.strictEqual(current.length, 1, '원본 불변');
+  const highOnly = G.mergeScores([], 0, { hiScore: 123, board: [] });
+  assert.strictEqual(highOnly.hiScore, 123);
+  assert.strictEqual(highOnly.added, 0);
+  assert.strictEqual(G.mergeScores(current, 999, { hiScore: 1, board: [] }).hiScore, 999);
+});
+
+test('mergeScores: 잘못된 수치·상속 속성·날짜가 기록을 깨뜨리지 않는다', () => {
+  const now = new Date('2026-01-01T00:00:00Z');
+  const data = [
+    null, [], { score: null }, { score: ' ' }, { score: true }, { score: [] },
+    { score: -1 }, { score: 1.5 }, { score: 'Infinity' }, { score: Number.MAX_SAFE_INTEGER + 1 },
+    { score: '21', stage: 'Infinity', mode: 'constructor', at: { toString: 1, valueOf: 1 } },
+    { score: 12, stage: 3, mode: 'hard', at: '2026-02-01' }
+  ];
+  const merged = G.mergeScores([], 7, data, now);
+  assert.strictEqual(merged.added, 2);
+  assert.strictEqual(merged.hiScore, 21);
+  assert.strictEqual(merged.board[0].mode, 'normal');
+  assert.strictEqual(merged.board[0].stage, 1);
+  assert.strictEqual(merged.board[0].at, now);
+  assert.strictEqual(merged.board[1].mode, 'hard');
+  assert.strictEqual(merged.board[1].stage, 3);
+  assert.strictEqual(merged.board[1].at.toISOString(), '2026-02-01T00:00:00.000Z');
+  assert.strictEqual(G.mergeScores([], 7, null).hiScore, 7);
+  assert.strictEqual(G.mergeScores([], 7, { hiScore: 'Infinity', board: [] }).hiScore, 7);
+});
+
 /* ---------- 계획 5.4 규약 (정적 검사) ---------- */
 test('로직 블록은 DOM·브라우저 API를 쓰지 않는다', () => {
   for (const word of ['document', 'window', 'canvas', 'getContext', 'localStorage', 'requestAnimationFrame', 'Math.random']) {
