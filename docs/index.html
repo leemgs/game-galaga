@@ -145,6 +145,16 @@ tr.top1 td{font-weight:700}
 ul.rules{margin:0;padding-left:1.2em}
 ul.rules li{margin:6px 0}
 
+/* Visual guide; does not change game state or input handlers. */
+.quick-guide{margin:0 0 16px}
+.quick-guide h2{font-size:clamp(18px,2.5vw,22px)}
+.quick-guide ol{list-style:none;padding:0;margin:12px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.quick-guide li{padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.quick-guide li strong{display:block;margin:6px 0;font-size:16px}
+.guide-icon{display:grid;place-items:center;min-height:52px;border-radius:10px;background:var(--primary-soft);color:var(--primary-ink);font-size:22px;font-weight:700}
+.quick-guide small{display:block;color:var(--muted);font-size:13px}
+.quick-guide a{color:var(--primary-ink)}
+
 /* ---------- 설정 ---------- */
 .setting{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--grid)}
 .setting:last-child{border-bottom:0}
@@ -290,6 +300,18 @@ ul.rules li{margin:6px 0}
 
     <!-- 도움말 -->
     <section class="view" id="v-help">
+      <div class="card quick-guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">한눈에 보는 첫 플레이</h2>
+        <p class="hint">숫자 순서대로 시작부터 다음 스테이지까지 익혀 보세요.</p>
+        <ol>
+          <li><span class="guide-icon" aria-hidden="true">① ◀ ▶</span><strong>이동</strong><small>좌우 방향키 또는 터치 버튼으로 기체 이동</small></li>
+          <li><span class="guide-icon" aria-hidden="true">② 🚀</span><strong>발사</strong><small>Space 또는 발사 버튼 · 화면에 최대 2발</small></li>
+          <li><span class="guide-icon" aria-hidden="true">③ ↓</span><strong>급강하 적 격추</strong><small>편대에서 이탈한 적은 점수 2배 이상</small></li>
+          <li><span class="guide-icon" aria-hidden="true">④ ✓</span><strong>스테이지 클리어</strong><small>모든 적 격추 → 다음 단계 속도·공격성 증가</small></li>
+        </ol>
+        <p class="hint">출발 목숨 3개 · 10,000점마다 +1(최대 5개) · P 또는 Esc 일시정지</p>
+        <small>근거: 이 게임의 <a href="https://github.com/leemgs/game-galaga/blob/main/docs/index.html">규칙 및 실제 구현</a>. 원작의 이미지·음원은 사용하지 않습니다.</small>
+      </div>
       <div class="cols">
         <div class="card">
           <h2>조작법</h2>
