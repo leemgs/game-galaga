@@ -72,6 +72,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .stat.hi{background:linear-gradient(180deg,var(--primary-soft),var(--surface));border-color:var(--primary-soft)}
 .stat.hi b{color:var(--primary-ink)}
 .stat.dir b{display:inline-block;transition:transform .25s var(--ease)}
+.stage-wrap{width:100%;display:flex;justify-content:center;align-items:center}
 .stage{position:relative;width:min(100%,var(--gw));aspect-ratio:3/4;border-radius:20px;overflow:hidden;background:var(--field);box-shadow:0 0 0 1px var(--line),var(--shadow);transition:background-color .2s}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#fff;background:rgba(5,8,25,.66);backdrop-filter:blur(3px);padding:18px;overflow:auto}
@@ -98,7 +99,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;font:12px/1.5 inherit;text-align:center;background:var(--surface)}
 .touch{display:none;width:min(100%,var(--gw));grid-template-columns:1fr 1.5fr 1fr;gap:10px;padding-bottom:env(safe-area-inset-bottom,0)}
 .touch.force{display:grid}
-.touch button{min-height:66px;border-radius:16px;border:1px solid var(--line);background:var(--surface);font-size:20px;font-weight:700;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:0 2px 0 var(--line)}
+.touch button{min-height:66px;border-radius:16px;border:1px solid var(--line);background:var(--surface);font-size:20px;font-weight:700;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;box-shadow:0 2px 0 var(--line)}
 .touch button.fire{background:linear-gradient(180deg,var(--primary),#2540C8);color:#fff;border-color:var(--primary);font-size:16px;box-shadow:0 3px 0 rgba(10,20,90,.5)}
 .touch button.down{filter:brightness(.86);transform:translateY(1px)}
 @media (pointer:coarse){.touch{display:grid}.keys{display:none}}
@@ -203,6 +204,68 @@ ul.rules li{margin:6px 0}
  .difficulty-evidence{margin:12px 0 15px;padding:14px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px}.difficulty-evidence h3{font-size:1rem;margin:0 0 5px;color:var(--ink)}.difficulty-evidence p{font-size:.79rem;line-height:1.55;color:var(--muted);margin:0 0 12px}.difficulty-row{display:grid;grid-template-columns:4rem minmax(0,1fr) 2.3rem;align-items:center;gap:.65rem;margin:8px 0;font-size:.83rem}.difficulty-row meter{width:100%;height:14px;accent-color:var(--primary);min-width:0}.difficulty-row meter::-webkit-meter-bar{background:var(--grid);border:0;border-radius:5px}.difficulty-row meter::-webkit-meter-optimum-value{background:var(--primary);border-radius:5px}.difficulty-row meter::-moz-meter-bar{background:var(--primary);border-radius:5px}.difficulty-row b{text-align:right;font-variant-numeric:tabular-nums}.difficulty-evidence figcaption{border-top:1px solid var(--line);padding-top:9px;font-size:.74rem;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}.difficulty-evidence a{color:var(--primary-ink)}
 @media(max-width:420px){.difficulty-row{grid-template-columns:3.5rem minmax(0,1fr) 2rem;gap:.45rem}}
 </style>
+<style id="mobile-opt">
+/* Mobile-first full-viewport layout: zero scroll on game tab, controls always visible above bottom nav */
+@media(max-width:768px){
+  body{overscroll-behavior-y:none}
+  .rail{height:calc(54px + env(safe-area-inset-bottom,0px));padding:0 6px env(safe-area-inset-bottom,0px);z-index:20}
+  .nav a{padding:4px 0;gap:2px;font-size:10px}
+  .nav .ic{width:46px;height:26px}
+  .nav svg{width:20px;height:20px}
+  .main{padding:calc(8px + env(safe-area-inset-top,0px)) 10px calc(72px + env(safe-area-inset-bottom,0px))}
+  .top{margin-bottom:8px;gap:8px}
+  .top h1{font-size:18px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .theme-btn{width:36px;height:36px;border-radius:10px;font-size:16px}
+  .sub{font-size:12px;margin-top:2px}
+  /* Game tab: strictly fit inside 100dvh without scroll */
+  body[data-view="game"]{height:100vh;height:100dvh;overflow:hidden}
+  body[data-view="game"] .app{height:100%;min-height:0;display:flex;flex-direction:column}
+  body[data-view="game"] .main{height:100%;max-width:none;display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top,0px)) 8px calc(60px + env(safe-area-inset-bottom,0px));overflow:hidden}
+  body[data-view="game"] .top{flex:0 0 auto;margin-bottom:5px}
+  body[data-view="game"] .top .sub{display:none}
+  body[data-view="game"] .top h1{font-size:17px}
+  body[data-view="game"] .top .theme-btn{width:34px;height:34px}
+  body[data-view="game"] #v-game.on{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  body[data-view="game"] .game{flex:1 1 auto;min-height:0;width:100%;gap:5px}
+  /* Compact single-row HUD bar */
+  body[data-view="game"] .hud{flex:0 0 auto;width:100%;max-width:500px;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+  body[data-view="game"] .hud{align-items:stretch}
+  body[data-view="game"] .stat{padding:4px 2px;border-radius:8px;align-items:center;justify-content:center;text-align:center;gap:0;min-height:38px;margin:0}
+  body[data-view="game"] .stat.hi{margin:0}
+  body[data-view="game"] .foot{display:none}
+  body[data-view="game"] .stat span{font-size:9px;line-height:1.15;letter-spacing:-.02em}
+  body[data-view="game"] .stat b{font-size:12px;line-height:1.25}
+  body[data-view="game"] #h-lives{font-size:10px;letter-spacing:-1px}
+  /* Auto-fit 3:4 canvas into remaining vertical space */
+  body[data-view="game"] .stage-wrap{flex:1 1 auto;min-height:0;width:100%;max-width:500px;display:flex;align-items:center;justify-content:center}
+  body[data-view="game"] .stage{width:auto;height:auto;max-width:100%;max-height:100%;aspect-ratio:3/4;border-radius:14px}
+  body[data-view="game"] .ov-card{padding:16px 14px;gap:7px;max-width:300px;border-radius:16px}
+  body[data-view="game"] .overlay h2{font-size:22px}
+  body[data-view="game"] .overlay .big{font-size:15px}
+  body[data-view="game"] .overlay p{font-size:12px}
+  body[data-view="game"] .mode-pick button{padding:6px 9px;min-height:34px;font-size:12px}
+  body[data-view="game"] .overlay .btn{min-height:40px;padding:0 16px;font-size:14px}
+  /* Slim pause row & generous touch buttons firmly above bottom tab bar */
+  body[data-view="game"] .bar{flex:0 0 auto;width:100%;max-width:460px;justify-content:flex-end;margin:0}
+  body[data-view="game"] .bar .keys{display:none}
+  body[data-view="game"] #pause-btn{min-height:28px;height:28px;padding:0 11px;font-size:12px;border-radius:8px}
+  body[data-view="game"] .touch{flex:0 0 auto;display:grid;width:100%;max-width:460px;grid-template-columns:1fr 1.6fr 1fr;gap:8px;padding-bottom:2px}
+  body[data-view="game"] .touch button{min-height:56px;height:56px;border-radius:14px;font-size:18px;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  body[data-view="game"] .touch button.fire{font-size:15px}
+  /* Keep secondary tabs (scores/help/settings) naturally scrollable */
+  body:not([data-view="game"]){height:auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .toast{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:360px){
+  body[data-view="game"] .stat span{font-size:8px}
+  body[data-view="game"] .stat b{font-size:11px}
+  body[data-view="game"] .touch button{min-height:48px;height:48px}
+}
+@media(max-height:680px) and (max-width:768px){
+  body[data-view="game"] .touch button{min-height:46px;height:46px}
+  body[data-view="game"] .stat{padding:3px 2px}
+}
+</style>
 </head>
 <body>
 <div class="app">
@@ -238,7 +301,8 @@ ul.rules li{margin:6px 0}
           <div class="stat"><span>남은 적</span><b class="num" id="h-enemies">0</b></div>
           <div class="stat dir"><span>편대 방향</span><b id="h-dir" aria-label="편대 진행 방향">➡️</b></div>
         </div>
-        <div class="stage" id="stage">
+        <div class="stage-wrap">
+          <div class="stage" id="stage">
           <canvas id="cv" aria-label="게임 화면: 좌우 이동, 발사, 적 격추"></canvas>
           <div class="overlay" id="ov" role="dialog" aria-modal="true" aria-labelledby="ov-title">
             <div class="ov-card">
@@ -255,6 +319,7 @@ ul.rules li{margin:6px 0}
                 <button class="btn ov-ghost" type="button" id="ov-btn2" hidden>↩ 처음으로</button>
               </div>
             </div>
+          </div>
           </div>
         </div>
         <div class="touch" id="touch" aria-label="터치 조작">
@@ -984,6 +1049,20 @@ function drawEnemy(ctx, type, x, y, hurt, opts = {}) {
 const cv = $('cv'), ctx = cv.getContext('2d');
 let scale = 1;
 function resize() {
+  const stageEl = $('stage');
+  const wrap = stageEl && stageEl.parentElement;
+  if (wrap && window.innerWidth <= 768 && currentView === 'game') {
+    const ww = wrap.clientWidth, wh = wrap.clientHeight;
+    if (ww > 0 && wh > 0) {
+      const fitW = Math.floor(Math.min(ww, wh * C.W / C.H));
+      const fitH = Math.floor(fitW * C.H / C.W);
+      stageEl.style.width = fitW + 'px';
+      stageEl.style.height = fitH + 'px';
+    }
+  } else if (stageEl) {
+    stageEl.style.width = '';
+    stageEl.style.height = '';
+  }
   const w = cv.clientWidth, dpr = window.devicePixelRatio || 1;
   if (!w) return;
   cv.width = Math.round(w * dpr); cv.height = Math.round(w * dpr * C.H / C.W);
@@ -1397,6 +1476,7 @@ function route() {
   const name = Object.hasOwn(VIEWS, hash) ? hash : 'game';
   if (currentView === 'game' && name !== 'game') pause();
   currentView = name;
+  document.body.dataset.view = name;
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));
   document.querySelectorAll('#nav a').forEach(a => {
     const on = a.dataset.v === name;
@@ -1409,6 +1489,8 @@ function route() {
   if (name === 'game') { resize(); updateHud(); }
 }
 window.addEventListener('hashchange', route);
+window.addEventListener('resize', () => { if (currentView === 'game') resize(); });
+window.addEventListener('orientationchange', () => { setTimeout(() => { if (currentView === 'game') resize(); }, 150); });
 
 preloadSprites();
 setTheme(root.dataset.theme === 'dark' || root.dataset.theme === 'light' ? root.dataset.theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
