@@ -3,6 +3,50 @@
 > 고전 아케이드 편대 슈팅 장르의 오리지널 게임입니다. 단일 HTML과 Canvas(순수 JS)로 만들고, Claude Artifact로 팀원과 공유합니다.
 > 게임 제목: **Formation Strike (편대 슈팅)**. 원작의 이름, 캐릭터, 이미지, 음원은 쓰지 않습니다.
 
+## 한눈에 보기
+
+| 항목 | 값 | 근거 (이 문서) |
+|---|---|---|
+| 형태 | 단일 HTML + Canvas(순수 JS), 외부 에셋·사운드 없음 | 1절 |
+| 시작 목숨 / 최대 목숨 | 3 / 5 (10,000점마다 +1) | 2.1 |
+| 동시에 쏠 수 있는 내 탄 | 최대 2발, 0.28초 간격 | 2.1 |
+| 적 편대 | 40기 (산출: 지휘기 4 + 호위기 16 + 정찰기 20) | 2.2 표 |
+| 논리 화면 | 480×640 | 3.1 |
+| 화면 메뉴 | 3개 — 게임 · 점수판 · 도움말 (+ 다크모드 토글) | 3.1 |
+| 저장 | 메모리만 (새로고침하면 초기화) | 5.4, 7절 |
+| 구현 단계 | 5단계 | 6절 |
+| 확인 필요 사항 | 3건 (기본안으로 진행) | 7절 |
+
+### 게임 진행 상태 (phase)
+
+```mermaid
+stateDiagram-v2
+    [*] --> title: createGame
+    title --> ready: startGame
+    ready --> playing
+    playing --> respawn: 피격 (목숨 남음)
+    respawn --> playing: 1.5초 뒤, 2초 무적
+    playing --> stageClear: 적 전멸
+    stageClear --> ready: 2초 뒤 다음 스테이지
+    playing --> over: 마지막 목숨
+    over --> ready: 재시작
+```
+
+*5.3의 phase 흐름 `title → ready → playing ⇄ respawn → stageClear → ready … → over`와 2절 규칙을 그린 것입니다.*
+
+### 적 종류별 점수
+
+```mermaid
+xychart-beta
+    title "편대 중 vs 급강하 중 점수"
+    x-axis [ "지휘기", "호위기", "정찰기" ]
+    y-axis "점수" 0 --> 450
+    bar [150, 80, 50]
+    bar [400, 160, 100]
+```
+
+*막대 순서: 앞 막대 = 편대 중 점수, 뒤 막대 = 급강하 중 점수 (2.2 표). 급강하 중인 적을 맞히면 2배 이상입니다.*
+
 ---
 
 ## 1. 검토 결과 (1단계 Explore)
@@ -124,6 +168,16 @@ my_galaga/
 ```
 
 ### 5.2 index.html 안의 분리
+
+```mermaid
+flowchart LR
+    subgraph HTML["index.html (단일 파일)"]
+        L["script id=game-logic - GameLogic 상태·규칙·충돌·점수"] -->|"events (폭발, 피격, 클리어 등)"| U["두 번째 script - 그리기·입력·루프·Rail·HUD"]
+        U -->|"input left/right/fire, dt"| L
+    end
+    T["tests/game.test.js"] -->|"로직 블록만 꺼내 Node vm에서 실행"| L
+```
+
 | 블록 | 역할 | 규약 |
 |---|---|---|
 | `<script id="game-logic">` | 상태, 규칙, 충돌, 점수, 목숨, 스테이지, 편대·급강하 패턴 | `document`·`window`·Canvas를 쓰지 않습니다. 결과는 `GameLogic` 객체로만 내보냅니다. |
