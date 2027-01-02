@@ -212,6 +212,16 @@ ul.rules li{margin:6px 0}
  .difficulty-evidence{margin:12px 0 15px;padding:14px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px}.difficulty-evidence h3{font-size:1rem;margin:0 0 5px;color:var(--ink)}.difficulty-evidence p{font-size:.79rem;line-height:1.55;color:var(--muted);margin:0 0 12px}.difficulty-row{display:grid;grid-template-columns:4rem minmax(0,1fr) 2.3rem;align-items:center;gap:.65rem;margin:8px 0;font-size:.83rem}.difficulty-row meter{width:100%;height:14px;accent-color:var(--primary);min-width:0}.difficulty-row meter::-webkit-meter-bar{background:var(--grid);border:0;border-radius:5px}.difficulty-row meter::-webkit-meter-optimum-value{background:var(--primary);border-radius:5px}.difficulty-row meter::-moz-meter-bar{background:var(--primary);border-radius:5px}.difficulty-row b{text-align:right;font-variant-numeric:tabular-nums}.difficulty-evidence figcaption{border-top:1px solid var(--line);padding-top:9px;font-size:.74rem;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}.difficulty-evidence a{color:var(--primary-ink)}
 @media(max-width:420px){.difficulty-row{grid-template-columns:3.5rem minmax(0,1fr) 2rem;gap:.45rem}}
 </style>
+<style id="help-stage-curve-css">
+.stage-curve{margin:12px 0 15px;padding:14px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px}
+.stage-curve h3{font-size:1rem;margin:0 0 5px;color:var(--ink)}.stage-curve p{font-size:.79rem;line-height:1.55;color:var(--muted);margin:0 0 10px}
+.sc-pick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.sc-pick button{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;min-height:34px;cursor:pointer}
+.sc-pick button[aria-pressed=true]{background:var(--primary-soft);color:var(--primary-ink);border-color:var(--primary)}
+#stage-curve-svg{width:100%;max-width:100%;height:auto;display:block}#stage-curve-svg text{font-size:10px;fill:var(--muted);font-family:inherit}
+#stage-curve-svg .ax{stroke:var(--line);stroke-width:1}#stage-curve-svg .gl{stroke:var(--grid);stroke-width:1}
+.sc-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin:4px 0 8px}.sc-legend i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.stage-curve figcaption{border-top:1px solid var(--line);padding-top:9px;font-size:.74rem;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+</style>
 <style id="mobile-opt">
 /* Mobile-first full-bleed layout: canvas fills full width, controls sit cleanly above bottom nav */
 @media(max-width:768px){
@@ -423,6 +433,18 @@ ul.rules li{margin:6px 0}
             <div class="difficulty-row"><span>보통</span><meter min="0" max="173" value="150" aria-label="보통 150"></meter><b>150</b></div>
             <div class="difficulty-row"><span>어려움</span><meter min="0" max="173" value="173" aria-label="어려움 173"></meter><b>173</b></div>
             <figcaption>근거: <code>difficulty(stage, mode)</code> (이 문서 인라인 게임 로직) · stage=1, 150 × 0.85 / 1 / 1.15 후 반올림. 이후 스테이지에서는 속도·공격 빈도도 변화합니다.</figcaption>
+          </figure>
+          <figure class="stage-curve" aria-labelledby="stage-curve-title">
+            <h3 id="stage-curve-title">스테이지가 오를수록: 난이도별 변화</h3>
+            <p>스테이지 1–10에서 같은 <code>difficulty(stage, mode)</code> 함수가 돌려주는 값을 그대로 그립니다. 값이 평평해지는 지점이 상한입니다.</p>
+            <div class="sc-pick" role="group" aria-label="표시할 값">
+              <button type="button" data-k="diveSpeed" aria-pressed="true">급강하 속도</button>
+              <button type="button" data-k="fireChance" aria-pressed="false">적 사격 확률</button>
+              <button type="button" data-k="maxDivers" aria-pressed="false">동시 급강하 수</button>
+            </div>
+            <svg id="stage-curve-svg" viewBox="0 0 340 180" role="img" aria-labelledby="stage-curve-desc"><desc id="stage-curve-desc">스테이지별 난이도 값</desc></svg>
+            <div class="sc-legend" aria-hidden="true"><span><i style="background:var(--good)"></i>쉬움</span><span><i style="background:var(--primary)"></i>보통</span><span><i style="background:var(--bad)"></i>어려움</span></div>
+            <figcaption>근거: <code>GameLogic.difficulty(stage, mode)</code> (이 문서 인라인 게임 로직)을 페이지에서 직접 호출해 계산합니다. 게임 상태나 입력에는 영향을 주지 않습니다.</figcaption>
           </figure>
           <ul class="rules">
             <li>🌱 <strong>쉬움</strong>: 편대·급강하 속도와 적 사격 확률이 낮습니다</li>
@@ -1519,6 +1541,44 @@ function drawFoes() {
     drawEnemy(x, c.dataset.t, 28, 22, false, { time: 0 });
   });
 }
+
+/* Help-only chart: reads GameLogic.difficulty(); no game state, input or storage is touched. */
+(function () {
+  'use strict';
+  var G = window.GameLogic, svg = document.getElementById('stage-curve-svg');
+  if (!G || typeof G.difficulty !== 'function' || !svg) return;
+  var NS = 'http://www.w3.org/2000/svg', STAGES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  var MODES = [['easy', '쉬움', 'var(--good)'], ['normal', '보통', 'var(--primary)'], ['hard', '어려움', 'var(--bad)']];
+  var FMT = { diveSpeed: function (v) { return String(v); }, fireChance: function (v) { return Math.round(v * 100) + '%'; }, maxDivers: function (v) { return String(v); } };
+  var LABEL = { diveSpeed: '급강하 속도', fireChance: '적 사격 확률', maxDivers: '동시 급강하 수' };
+  function el(n, a) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); return e; }
+  function draw(key) {
+    var desc = svg.querySelector('desc');
+    while (svg.lastChild && svg.lastChild !== desc) svg.removeChild(svg.lastChild);
+    var data = MODES.map(function (m) { return STAGES.map(function (s) { return G.difficulty(s, m[0])[key]; }); });
+    var mx = Math.max.apply(null, data.map(function (r) { return Math.max.apply(null, r); })) || 1;
+    var L = 34, R = 330, T = 12, B = 150, X = function (i) { return L + (R - L) * i / (STAGES.length - 1); }, Y = function (v) { return B - (B - T) * v / mx; };
+    [0, 0.5, 1].forEach(function (f) {
+      svg.appendChild(el('line', { 'class': 'gl', x1: L, x2: R, y1: Y(mx * f), y2: Y(mx * f) }));
+      var t = el('text', { x: L - 5, y: Y(mx * f) + 3, 'text-anchor': 'end' }); t.textContent = FMT[key](key === 'fireChance' ? mx * f : Math.round(mx * f)); svg.appendChild(t);
+    });
+    svg.appendChild(el('line', { 'class': 'ax', x1: L, x2: R, y1: B, y2: B }));
+    STAGES.forEach(function (s, i) { var t = el('text', { x: X(i), y: B + 14, 'text-anchor': 'middle' }); t.textContent = s; svg.appendChild(t); });
+    var xl = el('text', { x: R, y: B + 28, 'text-anchor': 'end' }); xl.textContent = '스테이지'; svg.appendChild(xl);
+    data.forEach(function (row, k) {
+      svg.appendChild(el('polyline', { points: row.map(function (v, i) { return X(i) + ',' + Y(v); }).join(' '), fill: 'none', style: 'stroke:' + MODES[k][2] + ';stroke-width:2.5' }));
+      row.forEach(function (v, i) { var c = el('circle', { cx: X(i), cy: Y(v), r: 2.8, style: 'fill:' + MODES[k][2] }); var tt = el('title', {}); tt.textContent = MODES[k][1] + ' · 스테이지 ' + STAGES[i] + ': ' + FMT[key](v); c.appendChild(tt); svg.appendChild(c); });
+    });
+    desc.textContent = LABEL[key] + ', 스테이지 1–10 — ' + MODES.map(function (m, k) { return m[1] + ' ' + data[k].map(FMT[key]).join(', '); }).join(' / ');
+  }
+  document.querySelectorAll('.sc-pick button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.sc-pick button').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      draw(b.getAttribute('data-k'));
+    });
+  });
+  draw('diveSpeed');
+})();
 
 /* ---------- 라우팅 (Rail) ---------- */
 const VIEWS = { game: '게임', scores: '점수판', help: '도움말', settings: '설정' };
