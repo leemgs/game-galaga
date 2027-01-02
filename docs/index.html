@@ -57,6 +57,9 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .top .theme-btn{margin:0;flex:none}
 .pause-hdr{display:none}
 .pause-hdr:disabled{opacity:.4;cursor:default}
+.auto-hdr{transition:background-color .16s,color .16s,border-color .16s}
+.auto-hdr.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary);box-shadow:0 0 10px rgba(56,189,248,.35)}
+.touch button.fire.auto-on{background:linear-gradient(180deg,#0EA5E9,#2563EB);border-color:#38BDF8}
 .view{display:none}
 .view.on{display:block;animation:fadeUp .22s var(--ease)}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -290,6 +293,7 @@ ul.rules li{margin:6px 0}
         <p class="sub">3D 메탈릭 스프라이트로 개선한 오리지널 편대 슈팅 게임</p>
       </div>
       <div class="top-actions">
+        <button class="theme-btn auto-hdr" type="button" id="auto-hdr" aria-label="자동 발사 켜기" aria-pressed="false" title="자동 발사 (A)">⚡</button>
         <button class="theme-btn pause-hdr" type="button" id="pause-hdr" aria-label="일시정지" title="일시정지" disabled>⏸</button>
         <button class="theme-btn" type="button" data-theme-toggle aria-label="다크모드로 전환">🌙</button>
       </div>
@@ -900,6 +904,7 @@ function applySettings() {
   root.classList.toggle('reduce-motion', settings.reduceMotion);
   $('touch').classList.toggle('force', settings.alwaysTouch);
   $('set-autofire').checked = settings.autoFire;
+  syncAutoFireUI();
   $('set-reduce').checked = settings.reduceMotion;
   $('set-touch').checked = settings.alwaysTouch;
   syncModeButtons();
@@ -913,10 +918,29 @@ document.addEventListener('click', e => {
   b.blur();
   toast(`난이도: ${G.MODES[settings.mode].icon} ${G.MODES[settings.mode].label}`);
 });
-$('set-autofire').addEventListener('change', e => {
-  settings.autoFire = e.target.checked;
-  toast(settings.autoFire ? '자동 발사를 켰습니다.' : '자동 발사를 껐습니다.');
-});
+function syncAutoFireUI() {
+  const on = !!settings.autoFire;
+  const ah = $('auto-hdr');
+  if (ah) {
+    ah.classList.toggle('on', on);
+    ah.setAttribute('aria-pressed', String(on));
+    ah.setAttribute('aria-label', on ? '자동 발사 끄기' : '자동 발사 켜기');
+    ah.title = on ? '자동 발사 켜짐 (A)' : '자동 발사 꺼짐 (A)';
+  }
+  const fb = $('touch') && $('touch').querySelector('button[data-k="fire"]');
+  if (fb) {
+    fb.classList.toggle('auto-on', on);
+    fb.textContent = on ? '⚡ 자동발사' : '🚀 발사';
+  }
+}
+function toggleAutoFire(next) {
+  settings.autoFire = typeof next === 'boolean' ? next : !settings.autoFire;
+  $('set-autofire').checked = settings.autoFire;
+  syncAutoFireUI();
+  toast(settings.autoFire ? '⚡ 자동 발사를 켰습니다.' : '자동 발사를 껐습니다.');
+}
+$('auto-hdr').addEventListener('click', e => { e.currentTarget.blur(); toggleAutoFire(); });
+$('set-autofire').addEventListener('change', e => toggleAutoFire(e.target.checked));
 $('set-reduce').addEventListener('change', e => {
   settings.reduceMotion = e.target.checked;
   applySettings();
@@ -1262,6 +1286,9 @@ window.addEventListener('keydown', e => {
     e.preventDefault();
     if (k === 'fire' && !e.repeat && (state.phase === 'title' || state.phase === 'over' || paused)) { primaryAction(); return; }
     keys[k] = true;
+  } else if (e.key === 'a' || e.key === 'A') {
+    e.preventDefault();
+    toggleAutoFire();
   } else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
     e.preventDefault();
     paused ? resume() : pause();
