@@ -199,6 +199,10 @@ ul.rules li{margin:6px 0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 :root.reduce-motion *,:root.reduce-motion *::before,:root.reduce-motion *::after{animation:none!important;transition:none!important}
 </style>
+<style id="editorial-phase2">
+ .difficulty-evidence{margin:12px 0 15px;padding:14px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px}.difficulty-evidence h3{font-size:1rem;margin:0 0 5px;color:var(--ink)}.difficulty-evidence p{font-size:.79rem;line-height:1.55;color:var(--muted);margin:0 0 12px}.difficulty-row{display:grid;grid-template-columns:4rem minmax(0,1fr) 2.3rem;align-items:center;gap:.65rem;margin:8px 0;font-size:.83rem}.difficulty-row meter{width:100%;height:14px;accent-color:var(--primary);min-width:0}.difficulty-row meter::-webkit-meter-bar{background:var(--grid);border:0;border-radius:5px}.difficulty-row meter::-webkit-meter-optimum-value{background:var(--primary);border-radius:5px}.difficulty-row meter::-moz-meter-bar{background:var(--primary);border-radius:5px}.difficulty-row b{text-align:right;font-variant-numeric:tabular-nums}.difficulty-evidence figcaption{border-top:1px solid var(--line);padding-top:9px;font-size:.74rem;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}.difficulty-evidence a{color:var(--primary-ink)}
+@media(max-width:420px){.difficulty-row{grid-template-columns:3.5rem minmax(0,1fr) 2rem;gap:.45rem}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -310,7 +314,7 @@ ul.rules li{margin:6px 0}
           <li><span class="guide-icon" aria-hidden="true">④ ✓</span><strong>스테이지 클리어</strong><small>모든 적 격추 → 다음 단계 속도·공격성 증가</small></li>
         </ol>
         <p class="hint">출발 목숨 3개 · 10,000점마다 +1(최대 5개) · P 또는 Esc 일시정지</p>
-        <small>근거: 이 게임의 <a href="https://github.com/leemgs/game-galaga/blob/main/docs/index.html">규칙 및 실제 구현</a>. 원작의 이미지·음원은 사용하지 않습니다.</small>
+        <small>근거: 이 게임의 <code>CONFIG</code> 및 인라인 게임 로직. 원작의 이미지·음원은 사용하지 않습니다.</small>
       </div>
       <div class="cols">
         <div class="card">
@@ -336,6 +340,14 @@ ul.rules li{margin:6px 0}
         </div>
         <div class="card">
           <h2>난이도</h2>
+          <figure class="difficulty-evidence" aria-labelledby="difficulty-evidence-title">
+            <h3 id="difficulty-evidence-title">첫 스테이지 급강하 속도 비교</h3>
+            <p>같은 스테이지에서 난이도만 바뀔 때 구현의 급강하 속도(diveSpeed) 값입니다. 상대 막대는 동일 척도이며 실제 화면 속도 체감과는 다를 수 있습니다.</p>
+            <div class="difficulty-row"><span>쉬움</span><meter min="0" max="173" value="128" aria-label="쉬움 128"></meter><b>128</b></div>
+            <div class="difficulty-row"><span>보통</span><meter min="0" max="173" value="150" aria-label="보통 150"></meter><b>150</b></div>
+            <div class="difficulty-row"><span>어려움</span><meter min="0" max="173" value="173" aria-label="어려움 173"></meter><b>173</b></div>
+            <figcaption>근거: <code>difficulty(stage, mode)</code> (이 문서 인라인 게임 로직) · stage=1, 150 × 0.85 / 1 / 1.15 후 반올림. 이후 스테이지에서는 속도·공격 빈도도 변화합니다.</figcaption>
+          </figure>
           <ul class="rules">
             <li>🌱 <strong>쉬움</strong>: 편대·급강하 속도와 적 사격 확률이 낮습니다</li>
             <li>⭐ <strong>보통</strong>: 기본 규칙 그대로입니다</li>
