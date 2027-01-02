@@ -53,7 +53,10 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
 .top h1{margin:0;font-size:clamp(22px,3vw,30px);line-height:1.15;letter-spacing:-.02em}
 .sub{margin:5px 0 0;color:var(--muted);font-size:13px}
+.top-actions{display:flex;align-items:center;gap:6px;flex:none}
 .top .theme-btn{margin:0;flex:none}
+.pause-hdr{display:none}
+.pause-hdr:disabled{opacity:.4;cursor:default}
 .view{display:none}
 .view.on{display:block;animation:fadeUp .22s var(--ease)}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -205,65 +208,64 @@ ul.rules li{margin:6px 0}
 @media(max-width:420px){.difficulty-row{grid-template-columns:3.5rem minmax(0,1fr) 2rem;gap:.45rem}}
 </style>
 <style id="mobile-opt">
-/* Mobile-first full-viewport layout: zero scroll on game tab, controls always visible above bottom nav */
+/* Mobile-first full-bleed layout: canvas fills full width, controls sit cleanly above bottom nav */
 @media(max-width:768px){
   body{overscroll-behavior-y:none}
-  .rail{height:calc(54px + env(safe-area-inset-bottom,0px));padding:0 6px env(safe-area-inset-bottom,0px);z-index:20}
-  .nav a{padding:4px 0;gap:2px;font-size:10px}
-  .nav .ic{width:46px;height:26px}
-  .nav svg{width:20px;height:20px}
-  .main{padding:calc(8px + env(safe-area-inset-top,0px)) 10px calc(72px + env(safe-area-inset-bottom,0px))}
-  .top{margin-bottom:8px;gap:8px}
-  .top h1{font-size:18px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .top .theme-btn{width:36px;height:36px;border-radius:10px;font-size:16px}
+  .rail{height:calc(52px + env(safe-area-inset-bottom,0px));padding:0 4px env(safe-area-inset-bottom,0px);z-index:20}
+  .nav a{padding:3px 0;gap:1px;font-size:10px}
+  .nav .ic{width:44px;height:24px}
+  .nav svg{width:19px;height:19px}
+  .main{padding:calc(6px + env(safe-area-inset-top,0px)) 8px calc(68px + env(safe-area-inset-bottom,0px))}
+  .top{margin-bottom:6px;gap:6px}
+  .top h1{font-size:17px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .theme-btn{width:34px;height:34px;border-radius:10px;font-size:15px}
   .sub{font-size:12px;margin-top:2px}
-  /* Game tab: strictly fit inside 100dvh without scroll */
+  /* Game tab: zero outer side padding, full-bleed canvas edge-to-edge, no scroll */
   body[data-view="game"]{height:100vh;height:100dvh;overflow:hidden}
   body[data-view="game"] .app{height:100%;min-height:0;display:flex;flex-direction:column}
-  body[data-view="game"] .main{height:100%;max-width:none;display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top,0px)) 8px calc(60px + env(safe-area-inset-bottom,0px));overflow:hidden}
-  body[data-view="game"] .top{flex:0 0 auto;margin-bottom:5px}
+  body[data-view="game"] .main{height:100%;max-width:none;display:flex;flex-direction:column;padding:calc(4px + env(safe-area-inset-top,0px)) 0 calc(52px + env(safe-area-inset-bottom,0px));overflow:hidden}
+  body[data-view="game"] .top{flex:0 0 auto;margin-bottom:4px;padding:0 8px}
   body[data-view="game"] .top .sub{display:none}
-  body[data-view="game"] .top h1{font-size:17px}
-  body[data-view="game"] .top .theme-btn{width:34px;height:34px}
+  body[data-view="game"] .top h1{font-size:16px}
+  body[data-view="game"] .top .theme-btn{width:32px;height:32px;font-size:14px}
+  body[data-view="game"] .pause-hdr{display:grid}
   body[data-view="game"] #v-game.on{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-  body[data-view="game"] .game{flex:1 1 auto;min-height:0;width:100%;gap:5px}
+  body[data-view="game"] .game{flex:1 1 auto;min-height:0;width:100%;gap:4px}
   /* Compact single-row HUD bar */
-  body[data-view="game"] .hud{flex:0 0 auto;width:100%;max-width:500px;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
-  body[data-view="game"] .hud{align-items:stretch}
-  body[data-view="game"] .stat{padding:4px 2px;border-radius:8px;align-items:center;justify-content:center;text-align:center;gap:0;min-height:38px;margin:0}
+  body[data-view="game"] .hud{flex:0 0 auto;width:100%;max-width:none;padding:0 6px;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;align-items:stretch}
+  body[data-view="game"] .stat{padding:3px 2px;border-radius:7px;align-items:center;justify-content:center;text-align:center;gap:0;min-height:34px;margin:0}
   body[data-view="game"] .stat.hi{margin:0}
-  body[data-view="game"] .foot{display:none}
-  body[data-view="game"] .stat span{font-size:9px;line-height:1.15;letter-spacing:-.02em}
-  body[data-view="game"] .stat b{font-size:12px;line-height:1.25}
+  body[data-view="game"] .stat span{font-size:9px;line-height:1.1;letter-spacing:-.02em}
+  body[data-view="game"] .stat b{font-size:12px;line-height:1.2}
   body[data-view="game"] #h-lives{font-size:10px;letter-spacing:-1px}
-  /* Auto-fit 3:4 canvas into remaining vertical space */
-  body[data-view="game"] .stage-wrap{flex:1 1 auto;min-height:0;width:100%;max-width:500px;display:flex;align-items:center;justify-content:center}
-  body[data-view="game"] .stage{width:auto;height:auto;max-width:100%;max-height:100%;aspect-ratio:3/4;border-radius:14px}
-  body[data-view="game"] .ov-card{padding:16px 14px;gap:7px;max-width:300px;border-radius:16px}
+  /* Full-bleed canvas fills 100% width and ALL remaining vertical height */
+  body[data-view="game"] .stage-wrap{flex:1 1 auto;min-height:0;width:100%;max-width:none;display:flex;align-items:stretch;justify-content:stretch}
+  body[data-view="game"] .stage{width:100%!important;height:100%!important;max-width:none;max-height:none;aspect-ratio:auto;border-radius:0;box-shadow:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  body[data-view="game"] .ov-card{padding:16px 14px;gap:7px;max-width:310px;border-radius:16px}
   body[data-view="game"] .overlay h2{font-size:22px}
   body[data-view="game"] .overlay .big{font-size:15px}
   body[data-view="game"] .overlay p{font-size:12px}
   body[data-view="game"] .mode-pick button{padding:6px 9px;min-height:34px;font-size:12px}
   body[data-view="game"] .overlay .btn{min-height:40px;padding:0 16px;font-size:14px}
-  /* Slim pause row & generous touch buttons firmly above bottom tab bar */
-  body[data-view="game"] .bar{flex:0 0 auto;width:100%;max-width:460px;justify-content:flex-end;margin:0}
-  body[data-view="game"] .bar .keys{display:none}
-  body[data-view="game"] #pause-btn{min-height:28px;height:28px;padding:0 11px;font-size:12px;border-radius:8px}
-  body[data-view="game"] .touch{flex:0 0 auto;display:grid;width:100%;max-width:460px;grid-template-columns:1fr 1.6fr 1fr;gap:8px;padding-bottom:2px}
-  body[data-view="game"] .touch button{min-height:56px;height:56px;border-radius:14px;font-size:18px;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  /* Remove bottom pause row on mobile (moved to header) */
+  body[data-view="game"] .bar{display:none}
+  body[data-view="game"] .foot{display:none}
+  /* Touch buttons sit right above bottom tab bar with generous tap target */
+  body[data-view="game"] .touch{flex:0 0 auto;display:grid;width:100%;max-width:none;padding:2px 8px 6px;grid-template-columns:1fr 1.6fr 1fr;gap:8px}
+  body[data-view="game"] .touch button{min-height:50px;height:50px;border-radius:12px;font-size:18px;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   body[data-view="game"] .touch button.fire{font-size:15px}
-  /* Keep secondary tabs (scores/help/settings) naturally scrollable */
+  /* Secondary tabs scroll naturally */
   body:not([data-view="game"]){height:auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
-  .toast{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 }
 @media(max-width:360px){
   body[data-view="game"] .stat span{font-size:8px}
   body[data-view="game"] .stat b{font-size:11px}
-  body[data-view="game"] .touch button{min-height:48px;height:48px}
-}
-@media(max-height:680px) and (max-width:768px){
   body[data-view="game"] .touch button{min-height:46px;height:46px}
-  body[data-view="game"] .stat{padding:3px 2px}
+}
+@media(max-height:660px) and (max-width:768px){
+  body[data-view="game"] .touch button{min-height:44px;height:44px}
+  body[data-view="game"] .stat{min-height:30px;padding:2px}
 }
 </style>
 </head>
@@ -287,7 +289,10 @@ ul.rules li{margin:6px 0}
         <h1 id="title">Formation Strike</h1>
         <p class="sub">3D 메탈릭 스프라이트로 개선한 오리지널 편대 슈팅 게임</p>
       </div>
-      <button class="theme-btn" type="button" data-theme-toggle aria-label="다크모드로 전환">🌙</button>
+      <div class="top-actions">
+        <button class="theme-btn pause-hdr" type="button" id="pause-hdr" aria-label="일시정지" title="일시정지" disabled>⏸</button>
+        <button class="theme-btn" type="button" data-theme-toggle aria-label="다크모드로 전환">🌙</button>
+      </div>
     </header>
 
     <!-- 게임 -->
@@ -1047,26 +1052,21 @@ function drawEnemy(ctx, type, x, y, hurt, opts = {}) {
 
 /* ---------- Canvas 크기 (논리 480×640, DPR 대응) ---------- */
 const cv = $('cv'), ctx = cv.getContext('2d');
-let scale = 1;
+let scale = 1, viewOffsetX = 0, viewOffsetY = 0, dprNow = 1, canvasCssW = C.W, canvasCssH = C.H;
 function resize() {
   const stageEl = $('stage');
-  const wrap = stageEl && stageEl.parentElement;
-  if (wrap && window.innerWidth <= 768 && currentView === 'game') {
-    const ww = wrap.clientWidth, wh = wrap.clientHeight;
-    if (ww > 0 && wh > 0) {
-      const fitW = Math.floor(Math.min(ww, wh * C.W / C.H));
-      const fitH = Math.floor(fitW * C.H / C.W);
-      stageEl.style.width = fitW + 'px';
-      stageEl.style.height = fitH + 'px';
-    }
-  } else if (stageEl) {
-    stageEl.style.width = '';
-    stageEl.style.height = '';
-  }
-  const w = cv.clientWidth, dpr = window.devicePixelRatio || 1;
-  if (!w) return;
-  cv.width = Math.round(w * dpr); cv.height = Math.round(w * dpr * C.H / C.W);
-  scale = cv.width / C.W;
+  if (stageEl) { stageEl.style.width = ''; stageEl.style.height = ''; }
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  dprNow = window.devicePixelRatio || 1;
+  canvasCssW = w; canvasCssH = h;
+  cv.width = Math.round(w * dprNow);
+  cv.height = Math.round(h * dprNow);
+  // Undistorted max-fit scale so playfield & 3D sprites are always crisp and maximally large
+  const cssScale = Math.min(w / C.W, h / C.H);
+  scale = cssScale * dprNow;
+  viewOffsetX = (cv.width - C.W * scale) / 2;
+  viewOffsetY = (cv.height - C.H * scale) / 2;
 }
 const stageRO = new ResizeObserver(resize);
 stageRO.observe(cv);
@@ -1076,7 +1076,9 @@ let dragId = null;
 function movePlayerTo(e) {
   const r = cv.getBoundingClientRect();
   if (!r.width) return;
-  const x = ((e.clientX - r.left) / r.width) * C.W;
+  const cssScale = scale / (dprNow || 1);
+  const cssOffX = viewOffsetX / (dprNow || 1);
+  const x = (e.clientX - r.left - cssOffX) / (cssScale || 1);
   const c = C.player, min = c.w / 2 + c.margin, max = C.W - c.w / 2 - c.margin;
   state.player.x = Math.min(max, Math.max(min, x));
 }
@@ -1165,9 +1167,7 @@ function updateHud() {
   const dir = $('h-dir');
   dir.textContent = state.formation.dir > 0 ? '➡️' : '⬅️';
   dir.setAttribute('aria-label', state.formation.dir > 0 ? '편대 오른쪽으로 이동' : '편대 왼쪽으로 이동');
-  const pauseBtn = $('pause-btn');
-  if (state.phase === 'title' || state.phase === 'over') { pauseBtn.disabled = true; pauseBtn.textContent = '⏸ 일시정지'; }
-  else pauseBtn.disabled = paused;
+  syncPauseButtons();
 }
 
 /* ---------- 오버레이 ---------- */
@@ -1198,8 +1198,7 @@ function showOverlay(kind, info) {
     $('ov-btn').textContent = '↻ 다시 시작';
     $('ov-btn2').hidden = false; $('ov-btn2').textContent = '🏆 점수판 보기';
   }
-  const pb = $('pause-btn');
-  if (state.phase === 'title' || state.phase === 'over') pb.disabled = true;
+  syncPauseButtons();
 }
 function hideOverlay() { $('ov').hidden = true; }
 
@@ -1209,7 +1208,7 @@ function primaryAction() {
     G.startGame(state);
     particles = []; popups = []; hitFlashes.clear(); playerTilt = 0; banner = { text: '🚀 STAGE 1', life: C.timing.ready };
     paused = false; lastHud = ''; hideOverlay();
-    $('pause-btn').disabled = false; $('pause-btn').textContent = '⏸ 일시정지';
+    syncPauseButtons();
   } else if (paused) resume();
 }
 function resetToTitle() {
@@ -1217,18 +1216,18 @@ function resetToTitle() {
   state = G.createGame({ hiScore: state.hiScore, seed: (Date.now() & 0xffffffff) >>> 0, mode: settings.mode });
   particles = []; popups = []; hitFlashes.clear(); playerTilt = 0; banner = null; lastHud = ''; shownScore = 0; scoreAnim = null;
   $('h-score').textContent = '0';
-  $('pause-btn').textContent = '⏸ 일시정지'; $('pause-btn').disabled = true;
+  syncPauseButtons();
   showOverlay('title'); updateHud(); renderBoard();
 }
 function pause() {
   if (paused || state.phase === 'title' || state.phase === 'over') return;
   paused = true; dragFire = false; dragId = null; showOverlay('pause');
-  $('pause-btn').textContent = '▶ 계속하기'; $('pause-btn').disabled = false;
+  syncPauseButtons();
 }
 function resume() {
   if (!paused) return;
   paused = false; hideOverlay();
-  $('pause-btn').textContent = '⏸ 일시정지'; $('pause-btn').disabled = false;
+  syncPauseButtons();
 }
 $('ov-btn').addEventListener('click', e => { e.currentTarget.blur(); primaryAction(); });
 $('ov-btn2').addEventListener('click', e => {
@@ -1237,7 +1236,22 @@ $('ov-btn2').addEventListener('click', e => {
   if (kind === 'pause') resetToTitle();
   else if (kind === 'over') location.hash = '#scores';
 });
-$('pause-btn').addEventListener('click', e => { e.currentTarget.blur(); paused ? resume() : pause(); });
+function syncPauseButtons() {
+  const active = state.phase !== 'title' && state.phase !== 'over';
+  const pb = $('pause-btn'), ph = $('pause-hdr');
+  if (pb) {
+    pb.disabled = !active;
+    pb.textContent = paused ? '▶ 계속하기' : '⏸ 일시정지';
+  }
+  if (ph) {
+    ph.disabled = !active;
+    ph.textContent = paused ? '▶' : '⏸';
+    ph.setAttribute('aria-label', paused ? '계속하기' : '일시정지');
+    ph.title = paused ? '계속하기' : '일시정지';
+  }
+}
+$('pause-btn').addEventListener('click', e => { e.currentTarget.blur(); paused ? resume() : pause(); syncPauseButtons(); });
+$('pause-hdr').addEventListener('click', e => { e.currentTarget.blur(); paused ? resume() : pause(); syncPauseButtons(); });
 
 /* ---------- 입력 ---------- */
 const KEYMAP = { ArrowLeft: 'left', ArrowRight: 'right', ' ': 'fire', Spacebar: 'fire' };
@@ -1278,15 +1292,20 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 /* ---------- 그리기 ---------- */
 function render(dt) {
   if (!cv.width) return;
-  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  // Fill entire edge-to-edge canvas with space background + ambient stars
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = fieldColor;
-  ctx.fillRect(0, 0, C.W, C.H);
+  ctx.fillRect(0, 0, cv.width, cv.height);
 
+  // Draw full-bleed ambient stars across whole canvas width/height
+  const bgSx = cv.width / C.W, bgSy = cv.height / C.H;
   ctx.fillStyle = 'rgba(255,255,255,.55)';
   for (const s of stars) {
     if (!reduced() && !paused) { s.y += s.v * dt; if (s.y > C.H) { s.y = 0; s.x = Math.random() * C.W; } }
-    ctx.fillRect(s.x, s.y, s.r, s.r);
+    ctx.fillRect(s.x * bgSx, s.y * bgSy, Math.max(1.2, s.r * dprNow * 0.9), Math.max(1.2, s.r * dprNow * 0.9));
   }
+  // Switch to undistorted centered game coordinate system (480x640)
+  ctx.setTransform(scale, 0, 0, scale, viewOffsetX, viewOffsetY);
   if (state.phase === 'title') return;
 
   for (const e of state.enemies) {
