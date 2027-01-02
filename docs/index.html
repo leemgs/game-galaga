@@ -203,6 +203,67 @@ ul.rules li{margin:6px 0}
  .difficulty-evidence{margin:12px 0 15px;padding:14px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px}.difficulty-evidence h3{font-size:1rem;margin:0 0 5px;color:var(--ink)}.difficulty-evidence p{font-size:.79rem;line-height:1.55;color:var(--muted);margin:0 0 12px}.difficulty-row{display:grid;grid-template-columns:4rem minmax(0,1fr) 2.3rem;align-items:center;gap:.65rem;margin:8px 0;font-size:.83rem}.difficulty-row meter{width:100%;height:14px;accent-color:var(--primary);min-width:0}.difficulty-row meter::-webkit-meter-bar{background:var(--grid);border:0;border-radius:5px}.difficulty-row meter::-webkit-meter-optimum-value{background:var(--primary);border-radius:5px}.difficulty-row meter::-moz-meter-bar{background:var(--primary);border-radius:5px}.difficulty-row b{text-align:right;font-variant-numeric:tabular-nums}.difficulty-evidence figcaption{border-top:1px solid var(--line);padding-top:9px;font-size:.74rem;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}.difficulty-evidence a{color:var(--primary-ink)}
 @media(max-width:420px){.difficulty-row{grid-template-columns:3.5rem minmax(0,1fr) 2rem;gap:.45rem}}
 </style>
+<!-- Insert immediately before </head> in docs/index.html (after editorial-phase2 style).
+     Mobile one-screen layout: compact header + single-row HUD strip + larger canvas
+     + floating pause button + touch controls clear of the bottom nav. -->
+<style id="mobile-layout">
+@media(max-width:768px){
+  .main{padding:8px 8px calc(72px + env(safe-area-inset-bottom,0px))}
+  .top{margin-bottom:8px;gap:8px}
+  .top h1{font-size:19px}
+  .sub{display:none}
+  .top .theme-btn{width:36px;height:36px;font-size:16px;border-radius:10px}
+
+  /* Canvas budget: header 30 + HUD 36 + touch 56 + gaps/padding/nav ~110 = 232px.
+     Pause floats over the stage, so it costs no vertical space. */
+  .game{position:relative;gap:8px;--gw:max(200px,min(100%,calc((100vh - 232px) * .75)))}
+  @supports(height:100dvh){.game{--gw:max(200px,min(100%,calc((100dvh - 232px) * .75)))}}
+
+  /* HUD: 6 cards in 2 rows -> one compact strip */
+  .hud{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+  .stat{padding:4px 2px;border-radius:9px;align-items:center;text-align:center;gap:0}
+  .stat span{font-size:9px;line-height:1.2}
+  .stat b{font-size:13px;line-height:1.25}
+  #h-lives{font-size:10px;letter-spacing:-3px}
+  #h-stage{font-size:12px}
+
+  .stage{border-radius:14px}
+  .overlay{padding:10px}
+  .ov-card{padding:16px 14px;gap:8px;border-radius:18px}
+  .overlay h2{font-size:23px}
+  .overlay p{font-size:13px}
+  .mode-pick button{min-height:36px;padding:6px 10px;font-size:12px}
+  .overlay .btn{min-height:42px;padding:0 16px;font-size:14px}
+
+  .touch{gap:8px}
+  .touch button{min-height:56px;border-radius:14px;font-size:18px}
+  .touch button.fire{font-size:15px}
+
+  /* Pause: float over stage top-right instead of its own row below touch buttons */
+  .bar{position:absolute;top:52px;right:calc((100% - var(--gw)) / 2 + 8px);width:auto;z-index:3}
+  .keys{display:none}
+  #pause-btn{min-height:34px;padding:0 12px;font-size:12px;background:rgba(24,28,46,.72);color:#fff;border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(3px)}
+
+  .rail{height:calc(60px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px)}
+  .nav .ic{height:28px}
+  .nav svg{width:20px;height:20px}
+  .toast{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:380px){
+  .stat span{font-size:8.5px}
+  .stat b{font-size:12px}
+  #h-lives{font-size:9px}
+}
+/* Short landscape phones: drop header, shrink chrome so canvas still fits */
+@media(max-height:500px) and (max-width:900px){
+  .top{display:none}
+  .main{padding-top:6px}
+  .game{--gw:max(180px,min(100%,calc((100vh - 150px) * .75)))}
+  @supports(height:100dvh){.game{--gw:max(180px,min(100%,calc((100dvh - 150px) * .75)))}}
+  .touch button{min-height:46px}
+  .bar{top:50px}
+}
+</style>
 </head>
 <body>
 <div class="app">
