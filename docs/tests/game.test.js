@@ -496,10 +496,19 @@ test('단일 HTML: 스크립트는 인라인 2개(로직, UI)뿐이다', () => {
   const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)].map(x => x[1].trim());
   assert.deepStrictEqual(scripts, ['id="game-logic"', '']);
   const files = fs.readdirSync(ROOT).filter(f => !f.startsWith('.'));
-  assert.deepStrictEqual(files.filter(f => !['index.html', 'plan.md', 'done.md', 'tests'].includes(f)), [], '불필요한 파일');
+  assert.deepStrictEqual(files.filter(f => !['index.html', 'plan.md', 'done.md', 'README.md', 'tests'].includes(f)), [], '불필요한 파일');
   assert.ok(!fs.existsSync(path.join(ROOT, 'package.json')));
 });
 
+test('도움말 점수 막대는 CONFIG 값과 공통 최대값을 사용한다', () => {
+  const helper = html.match(/const FOES = [^\n]+;\nfunction drawFoes\(\) \{[\s\S]*?\n\}\n/);
+  assert.ok(helper, '도움말 렌더러');
+  const box = { firstChild: null, innerHTML: '', querySelectorAll: () => [] };
+  const ctx = { C, $: () => box };
+  vm.createContext(ctx); vm.runInContext(helper[0] + '\ndrawFoes();', ctx);
+  const values = [...box.innerHTML.matchAll(/width:([\d.]+)%"><\/i><\/span><b>(\d+)점/g)].map(m => [Number(m[1]), Number(m[2])]);
+  assert.deepStrictEqual(values, [[37.5,150],[100,400],[20,80],[40,160],[12.5,50],[25,100]]);
+});
 test('원작 이름을 쓰지 않고, 메인 컬러·다크모드·모션 줄이기가 정의되어 있다', () => {
   assert.ok(!/galaga|갤러그|namco|남코/i.test(html), '원작 명칭');
   assert.ok(html.includes('--primary:#1428A0'));

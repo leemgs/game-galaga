@@ -149,6 +149,8 @@ tr.top1 td{font-weight:700}
 .foe canvas{width:56px;height:44px;border-radius:8px;background:var(--field)}
 .foe small{color:var(--muted)}
 .foe .pts{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+.foe-score-chart{grid-column:1/-1;display:grid;gap:6px;min-width:0}.foe-score-row{display:grid;grid-template-columns:3.8rem minmax(0,1fr) 3.4rem;gap:8px;align-items:center;font-size:.84rem}.foe-score-row b{text-align:right;font-variant-numeric:tabular-nums}.foe-score-track{height:11px;background:var(--grid);border-radius:5px;overflow:hidden}.foe-score-track i{display:block;height:100%;background:var(--primary);border-radius:5px}.foe-score-row[data-score-kind="formation"] .foe-score-track i{background:var(--muted)}
+
 ul.rules{margin:0;padding-left:1.2em}
 ul.rules li{margin:6px 0}
 
@@ -431,6 +433,7 @@ ul.rules li{margin:6px 0}
         </div>
         <div class="card">
           <h2>적 종류와 점수</h2>
+          <p class="hint">같은 척도에서 편대 상태와 급강하 상태의 점수를 비교합니다. 점수는 현재 게임의 CONFIG에서 읽어 표시합니다.</p>
           <div id="foes"></div>
         </div>
       </div>
@@ -1503,9 +1506,11 @@ const FOES = [['boss', '지휘기', '체력 2 (첫 타에 색이 옅어짐)'], [
 function drawFoes() {
   const box = $('foes');
   if (!box.firstChild) {
+    const maxPoints=Math.max(1,...FOES.flatMap(([type])=>[C.types[type].points,C.types[type].divePoints]));
+    const scoreRow=(kind,label,value)=>`<div class="foe-score-row" data-score-kind="${kind}"><span>${label}</span><span class="foe-score-track" aria-hidden="true"><i style="width:${100*value/maxPoints}%"></i></span><b>${value}점</b></div>`;
     box.innerHTML = FOES.map(([t, name, note]) => `<div class="foe"><canvas data-t="${t}" width="112" height="88"></canvas>
-      <div><strong>${name}</strong><br><small>${note}</small></div>
-      <div class="pts">편대 ${C.types[t].points}<br>급강하 ${C.types[t].divePoints}</div></div>`).join('');
+      <div><strong>${name}</strong><br><small>${note}</small></div><div class="pts" aria-label="급강하 점수 배율">×${(C.types[t].divePoints/C.types[t].points).toFixed(1)}</div>
+      <div class="foe-score-chart">${scoreRow('formation','편대',C.types[t].points)}${scoreRow('dive','급강하',C.types[t].divePoints)}</div></div>`).join('');
   }
   box.querySelectorAll('canvas').forEach(c => {
     const x = c.getContext('2d');
